@@ -97,9 +97,14 @@ describe('Criação de pedidos', () => {
     await expectError(newOrder([{ name: 'Refrigerante', q: 1 }]), 'ESTOQUE_INSUFICIENTE');
   });
 
-  it('limita pedidos em sequência do mesmo cliente', async () => {
-    for (let i = 0; i < 5; i++) await newOrder([{ name: 'Brigadeiro', q: 1 }], {}, '10.3.3.3');
+  it('limita pedidos em sequência do mesmo cliente e do evento', async () => {
+    await sql('update public.settings set max_orders_per_minute = 1000');
+    for (let i = 0; i < 15; i++) await newOrder([{ name: 'Brigadeiro', q: 1 }], {}, '10.3.3.3');
     await expectError(newOrder([{ name: 'Brigadeiro', q: 1 }], {}, '10.3.3.3'), 'LIMITE_PEDIDOS');
+    // limite do evento inteiro (configurável): outro IP também é barrado quando o evento atinge o teto
+    await sql('update public.settings set max_orders_per_minute = 1');
+    await expectError(newOrder([{ name: 'Brigadeiro', q: 1 }], {}, '10.4.4.4'), 'LIMITE_PEDIDOS');
+    await sql('update public.settings set max_orders_per_minute = 1000');
   });
 
   it('evento pausado não recebe pedidos online, mas aceita balcão (teste 20 parcial)', async () => {

@@ -629,13 +629,15 @@ begin
 
   perform public._expire_stale_orders(p_event_id);
 
-  -- Limite de pedidos (anti-abuso) apenas para pedidos online
+  -- Limite de pedidos (anti-abuso) apenas para pedidos online.
+  -- Por IP: 15/min (folgado porque o Wi-Fi da escola pode colocar muitos clientes no mesmo IP).
+  -- Por evento: configurável em Configurações (max_orders_per_minute).
   if p_channel = 'online' then
     v_hash := public._client_hash(p_event_id);
     if v_hash is not null then
       select count(*) into v_recent from public.orders
         where client_hash = v_hash and created_at > now() - interval '1 minute';
-      if v_recent >= 5 then
+      if v_recent >= 15 then
         perform public._fail('LIMITE_PEDIDOS', 'Muitos pedidos em sequência. Aguarde um minuto e tente de novo.');
       end if;
     end if;

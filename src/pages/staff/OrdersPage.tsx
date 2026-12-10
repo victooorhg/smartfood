@@ -23,7 +23,7 @@ export default function OrdersPage() {
     const g = Object.fromEntries(ALL_STATUSES.map((s) => [s, [] as StaffOrder[]])) as Record<OrderStatus, StaffOrder[]>;
     const term = q.trim().toLowerCase();
     for (const o of data ?? []) {
-      if (term && !String(o.order_number).padStart(3, '0').includes(term) && !o.customer_name.toLowerCase().includes(term)) continue;
+      if (term && !String(o.order_number).padStart(3, '0').includes(term) && !o.customer_name.toLowerCase().includes(term) && !(o.notes ?? '').toLowerCase().includes(term)) continue;
       g[o.status].push(o);
     }
     g.entregue.sort((a, b) => (b.delivered_at ?? '').localeCompare(a.delivered_at ?? ''));
@@ -37,7 +37,7 @@ export default function OrdersPage() {
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <h1 className="mr-auto text-2xl font-extrabold text-dark">Pedidos</h1>
         <label className="relative"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-          <input className="input w-48 py-2 pl-9" placeholder="Nº ou nome" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar pedido" /></label>
+          <input className="input w-48 py-2 pl-9" placeholder="Nº, nome ou obs." value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar pedido" /></label>
         <Button variant="secondary" size="sm" onClick={toggleSound} aria-pressed={sound}>{sound ? <Bell className="h-4 w-4" /> : <BellOff className="h-4 w-4" />} Som</Button>
         <Button variant="secondary" size="sm" onClick={refresh}><RefreshCw className="h-4 w-4" /> Atualizar</Button>
         <ConnectionPill realtime={realtime} error={error} lastUpdate={lastUpdate} />
