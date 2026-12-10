@@ -1,0 +1,13 @@
+// Publicação no Cloudflare Workers (site estático, sem código de servidor).
+// O build (npm run build) gera a pasta dist/, que é enviada como "assets".
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "smartfood",
+  "compatibility_date": "2026-12-10",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./dist",
+    // Rotas do app (/pedido/..., /equipe) abrem o index.html ao recarregar (substitui o antigo _redirects)
+    "not_found_handling": "single-page-application"
+  }
+}

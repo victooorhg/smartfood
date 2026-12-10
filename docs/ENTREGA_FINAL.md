@@ -34,7 +34,7 @@ Detalhes: [PLANO_TECNICO.md](PLANO_TECNICO.md) e [PROGRESS.md](../PROGRESS.md#de
 
 ```
 README.md  PROGRESS.md  package.json  vite.config.ts  playwright.config.ts  .env.example  .gitignore
-public/          _redirects (rotas), _headers (segurança), logo.svg, img/products/*.svg
+public/          _headers (segurança), logo.svg, img/products/*.svg
 src/
   App.tsx, main.tsx, index.css
   lib/           supabase, api (RPC + novas tentativas), pix (BR Code), cart, csv, report, auth, hooks…
