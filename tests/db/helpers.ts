@@ -1,6 +1,5 @@
 import pg from 'pg';
 import { randomUUID } from 'node:crypto';
-// @ts-expect-error módulo JS sem tipos
 import { resetDatabase, LOCAL_USERS } from '../../scripts/local-db.mjs';
 
 export const DB_NAME = 'smartfood_test';
@@ -13,7 +12,7 @@ let users: Record<string, string> = {};
 export async function setupDb(demo = true) {
   const r = await resetDatabase({ name: DB_NAME, demo });
   users = Object.fromEntries(
-    (r.users as { email: string; id: string }[]).map((u) => [u.email.split('@')[0], u.id]),
+    (r.users as unknown as { email: string; id: string }[]).map((u) => [u.email.split('@')[0], u.id]),
   );
   pool = new pg.Pool({ connectionString: URL, max: 30 });
   return { users };
@@ -89,7 +88,7 @@ export async function expectError(p: Promise<unknown>, hint: string | RegExp) {
     await p;
   } catch (e: any) {
     const ok = typeof hint === 'string' ? e.hint === hint || e.code === hint : hint.test(`${e.hint} ${e.code} ${e.message}`);
-    if (!ok) throw new Error(`Erro inesperado: ${e.code} ${e.hint} ${e.message}`);
+    if (!ok) throw new Error(`Erro inesperado: ${e.code} ${e.hint} ${e.message}`, { cause: e });
     return e;
   }
   throw new Error(`Esperava erro ${hint}, mas a operação passou`);

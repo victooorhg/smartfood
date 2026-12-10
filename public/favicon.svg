@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="SmartFood">
+  <rect width="128" height="128" rx="30" fill="#163D32"/>
+  <path d="M24 70h80a40 40 0 0 1-80 0z" fill="#F59E0B"/>
+  <path d="M30 70h68" stroke="#FFF8ED" stroke-width="5" stroke-linecap="round"/>
+  <g stroke="#16A34A" stroke-width="5" stroke-linecap="round" fill="none">
+    <path d="M52 58V34"/><path d="M64 58V26"/><path d="M76 58V34"/>
+    <path d="M52 58h24"/>
+  </g>
+  <circle cx="52" cy="30" r="6" fill="#FFF8ED"/>
+  <circle cx="64" cy="22" r="6" fill="#FFF8ED"/>
+  <circle cx="76" cy="30" r="6" fill="#FFF8ED"/>
+</svg>

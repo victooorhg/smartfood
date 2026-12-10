@@ -185,6 +185,7 @@ begin
   v_result := v_gross - v_exp;
 
   r := jsonb_build_object(
+    'categories', coalesce((select jsonb_agg(jsonb_build_object('id', c.id, 'name', c.name) order by c.sort_order, c.name) from public.categories c), '[]'::jsonb),
     'kpis', jsonb_build_object(
       'total_orders', (select count(*) from _rep_orders),
       'by_status', (select jsonb_object_agg(s, coalesce(c, 0)) from (
@@ -240,10 +241,10 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------
--- Linhas para exportação CSV / PDF
+-- Linhas para exportação CSV / PDF (json, não jsonb, para manter a ordem das colunas)
 -- ---------------------------------------------------------------------
 create or replace function public.report_rows(p_event_id uuid, p_kind text, p_from timestamptz default null, p_to timestamptz default null)
-returns jsonb
+returns json
 language plpgsql stable security definer set search_path = public, pg_temp as $$
 declare v_tz text; v_from timestamptz := coalesce(p_from, '-infinity'); v_to timestamptz := coalesce(p_to, 'infinity');
 begin
@@ -255,59 +256,59 @@ begin
   select timezone into v_tz from public.settings where id = 1;
 
   if p_kind = 'vendas' then
-    return coalesce((select jsonb_agg(jsonb_build_object(
+    return coalesce((select json_agg(json_build_object(
       'Pedido', o.order_number, 'Data/hora', to_char(o.created_at at time zone v_tz, 'DD/MM/YYYY HH24:MI'),
       'Canal', o.channel, 'Cliente', o.customer_name,
       'Itens', (select string_agg(oi.quantity || 'x ' || oi.product_name, '; ' order by oi.product_name) from public.order_items oi where oi.order_id = o.id),
       'Subtotal (R$)', o.subtotal_cents / 100.0, 'Desconto (R$)', o.discount_cents / 100.0, 'Total (R$)', o.total_cents / 100.0,
       'Custo (R$)', o.cost_total_cents / 100.0, 'Pagamento', o.payment_method, 'Situação do pagamento', o.payment_status,
       'Status', o.status, 'Motivo cancelamento', coalesce(o.cancel_reason, '')) order by o.order_number)
-      from public.orders o where o.event_id = p_event_id and o.created_at >= v_from and o.created_at < v_to), '[]'::jsonb);
+      from public.orders o where o.event_id = p_event_id and o.created_at >= v_from and o.created_at < v_to), '[]'::json);
   elsif p_kind = 'produtos' then
-    return coalesce((select jsonb_agg(x order by (x->>'Quantidade vendida')::int desc) from (
-      select jsonb_build_object('Produto', oi.product_name, 'Categoria', oi.category_name, 'Quantidade vendida', sum(oi.quantity),
+    return coalesce((select json_agg(x order by (x->>'Quantidade vendida')::int desc) from (
+      select json_build_object('Produto', oi.product_name, 'Categoria', oi.category_name, 'Quantidade vendida', sum(oi.quantity),
         'Receita (R$)', sum(oi.line_total_cents) / 100.0, 'Custo (R$)', sum(oi.unit_cost_cents * oi.quantity) / 100.0,
         'Lucro bruto (R$)', (sum(oi.line_total_cents) - sum(oi.unit_cost_cents * oi.quantity)) / 100.0) x
       from public.order_items oi join public.orders o on o.id = oi.order_id
       where o.event_id = p_event_id and o.payment_status = 'confirmado' and o.created_at >= v_from and o.created_at < v_to
-      group by oi.product_name, oi.category_name) t), '[]'::jsonb);
+      group by oi.product_name, oi.category_name) t), '[]'::json);
   elsif p_kind = 'estoque' then
-    return coalesce((select jsonb_agg(jsonb_build_object('Produto', p.name, 'Estoque inicial', ep.stock_initial,
+    return coalesce((select json_agg(json_build_object('Produto', p.name, 'Estoque inicial', ep.stock_initial,
         'Reposições', coalesce((select sum(m.quantity) from public.inventory_movements m where m.event_product_id = ep.id and m.kind = 'reposicao'), 0),
         'Ajustes', coalesce((select sum(m.quantity) from public.inventory_movements m where m.event_product_id = ep.id and m.kind = 'ajuste'), 0),
         'Vendidos (líquido)', -coalesce((select sum(m.quantity) from public.inventory_movements m where m.event_product_id = ep.id and m.kind in ('venda','devolucao')), 0),
         'Disponível', ep.stock_available, 'Mínimo', ep.stock_min,
         'Situação', case when ep.stock_available = 0 then 'Esgotado' when ep.stock_available <= ep.stock_min then 'Baixo' else 'OK' end) order by ep.sort_order)
-      from public.event_products ep join public.products p on p.id = ep.product_id where ep.event_id = p_event_id), '[]'::jsonb);
+      from public.event_products ep join public.products p on p.id = ep.product_id where ep.event_id = p_event_id), '[]'::json);
   elsif p_kind = 'movimentacoes' then
-    return coalesce((select jsonb_agg(jsonb_build_object('Data/hora', to_char(m.created_at at time zone v_tz, 'DD/MM/YYYY HH24:MI:SS'),
+    return coalesce((select json_agg(json_build_object('Data/hora', to_char(m.created_at at time zone v_tz, 'DD/MM/YYYY HH24:MI:SS'),
         'Produto', p.name, 'Tipo', m.kind, 'Quantidade', m.quantity, 'Estoque após', m.stock_after, 'Pedido', o.order_number,
         'Motivo', m.reason, 'Responsável', coalesce(pr.full_name, '')) order by m.created_at)
       from public.inventory_movements m join public.event_products ep on ep.id = m.event_product_id join public.products p on p.id = ep.product_id
       left join public.orders o on o.id = m.order_id left join public.profiles pr on pr.id = m.created_by
-      where m.event_id = p_event_id and m.created_at >= v_from and m.created_at < v_to), '[]'::jsonb);
+      where m.event_id = p_event_id and m.created_at >= v_from and m.created_at < v_to), '[]'::json);
   elsif p_kind = 'pagamentos' then
-    return coalesce((select jsonb_agg(jsonb_build_object('Data/hora', to_char(p.created_at at time zone v_tz, 'DD/MM/YYYY HH24:MI'),
+    return coalesce((select json_agg(json_build_object('Data/hora', to_char(p.created_at at time zone v_tz, 'DD/MM/YYYY HH24:MI'),
         'Pedido', o.order_number, 'Tipo', p.kind, 'Forma', p.method, 'Valor (R$)', p.amount_cents / 100.0,
         'Recebido (R$)', p.received_cents / 100.0, 'Troco (R$)', p.change_cents / 100.0, 'Observação', p.notes,
         'Responsável', coalesce(pr.full_name, '')) order by p.created_at)
       from public.payments p join public.orders o on o.id = p.order_id left join public.profiles pr on pr.id = p.created_by
-      where p.event_id = p_event_id and p.created_at >= v_from and p.created_at < v_to), '[]'::jsonb);
+      where p.event_id = p_event_id and p.created_at >= v_from and p.created_at < v_to), '[]'::json);
   elsif p_kind = 'despesas' then
-    return coalesce((select jsonb_agg(jsonb_build_object('Data/hora', to_char(x.created_at at time zone v_tz, 'DD/MM/YYYY HH24:MI'),
+    return coalesce((select json_agg(json_build_object('Data/hora', to_char(x.created_at at time zone v_tz, 'DD/MM/YYYY HH24:MI'),
         'Descrição', x.description, 'Categoria', x.category, 'Valor (R$)', x.amount_cents / 100.0,
         'Investimento inicial', case when x.is_investment then 'sim' else 'não' end,
         'Pago com dinheiro do caixa', case when x.paid_with_cash then 'sim' else 'não' end,
         'Anulada', case when x.voided then 'sim (' || coalesce(x.void_reason, '') || ')' else 'não' end) order by x.created_at)
-      from public.expenses x where x.event_id = p_event_id and x.created_at >= v_from and x.created_at < v_to), '[]'::jsonb);
+      from public.expenses x where x.event_id = p_event_id and x.created_at >= v_from and x.created_at < v_to), '[]'::json);
   elsif p_kind = 'avaliacoes' then
-    return coalesce((select jsonb_agg(jsonb_build_object('Data/hora', to_char(r.created_at at time zone v_tz, 'DD/MM/YYYY HH24:MI'),
+    return coalesce((select json_agg(json_build_object('Data/hora', to_char(r.created_at at time zone v_tz, 'DD/MM/YYYY HH24:MI'),
         'Pedido', o.order_number, 'Produto', r.quality, 'Atendimento', r.service, 'Rapidez', r.speed,
         'Sistema digital', r.digital, 'Geral', r.overall, 'Comentário', r.comment) order by r.created_at)
       from public.customer_reviews r join public.orders o on o.id = r.order_id
-      where r.event_id = p_event_id and r.created_at >= v_from and r.created_at < v_to), '[]'::jsonb);
+      where r.event_id = p_event_id and r.created_at >= v_from and r.created_at < v_to), '[]'::json);
   elsif p_kind = 'atendimento' then
-    return coalesce((select jsonb_agg(jsonb_build_object('Pedido', o.order_number, 'Canal', o.channel,
+    return coalesce((select json_agg(json_build_object('Pedido', o.order_number, 'Canal', o.channel,
         'Criado', to_char(o.created_at at time zone v_tz, 'HH24:MI:SS'),
         'Pago', coalesce(to_char(o.paid_at at time zone v_tz, 'HH24:MI:SS'), ''),
         'Pronto', coalesce(to_char(o.ready_at at time zone v_tz, 'HH24:MI:SS'), ''),
@@ -315,13 +316,13 @@ begin
         'Preparo (min)', round(extract(epoch from (o.ready_at - coalesce(o.preparing_at, o.paid_at, o.created_at))) / 60.0, 1),
         'Espera total (min)', round(extract(epoch from (coalesce(o.delivered_at, o.ready_at) - o.created_at)) / 60.0, 1),
         'Status', o.status) order by o.order_number)
-      from public.orders o where o.event_id = p_event_id and o.created_at >= v_from and o.created_at < v_to), '[]'::jsonb);
+      from public.orders o where o.event_id = p_event_id and o.created_at >= v_from and o.created_at < v_to), '[]'::json);
   elsif p_kind = 'caixa' then
-    return coalesce((select jsonb_agg(jsonb_build_object('Abertura', to_char(s.opened_at at time zone v_tz, 'DD/MM/YYYY HH24:MI'),
+    return coalesce((select json_agg(json_build_object('Abertura', to_char(s.opened_at at time zone v_tz, 'DD/MM/YYYY HH24:MI'),
         'Fechamento', coalesce(to_char(s.closed_at at time zone v_tz, 'DD/MM/YYYY HH24:MI'), 'aberto'),
         'Troco inicial (R$)', s.opening_cents / 100.0, 'Esperado (R$)', s.expected_cents / 100.0, 'Contado (R$)', s.counted_cents / 100.0,
         'Diferença (R$)', s.difference_cents / 100.0, 'Pix conferido (R$)', s.pix_counted_cents / 100.0, 'Observações', s.notes) order by s.opened_at)
-      from public.cash_register_sessions s where s.event_id = p_event_id), '[]'::jsonb);
+      from public.cash_register_sessions s where s.event_id = p_event_id), '[]'::json);
   end if;
   perform public._fail('DADOS_INVALIDOS', 'Tipo de relatório desconhecido.');
   return null;

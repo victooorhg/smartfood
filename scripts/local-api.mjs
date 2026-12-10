@@ -121,19 +121,19 @@ async function handleRpc(req, res, fname) {
   try {
     await client.query('begin');
     await client.query(`set local role ${role}`);
-    const headers = { ...req.headers, 'x-forwarded-for': req.headers['x-forwarded-for'] || req.socket.remoteAddress };
+    const headers = { ...req.headers }; // como no Supabase: IP do cliente vem do proxy (x-forwarded-for)
     await client.query(`select set_config('request.jwt.claims', $1, true), set_config('request.headers', $2, true)`,
       [JSON.stringify(claims), JSON.stringify(headers)]);
     let out;
     if (meta.rettype === 'void') {
       await client.query(`select ${call}`, values);
     } else {
-      const r = await client.query(`select to_jsonb(${call}) as r`, values);
+      const r = await client.query(`select to_json(${call})::text as r`, values);
       out = r.rows[0].r;
     }
     await client.query('commit');
     if (meta.rettype === 'void') return send(res, 204);
-    return send(res, 200, JSON.stringify(out ?? null));
+    return send(res, 200, out ?? 'null');
   } catch (e) {
     await client.query('rollback').catch(() => {});
     const status = e.code === '42501' ? (role === 'anon' ? 401 : 403) : e.code === '23505' ? 409 : e.code?.startsWith('P0') ? 400 : 400;

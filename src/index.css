@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+:root {
+  --c-primary: #16A34A;
+  --c-dark: #163D32;
+  --c-accent: #F59E0B;
+  --c-bg: #FFF8ED;
+  --c-ink: #1F2937;
+}
+
+@theme inline {
+  --color-primary: var(--c-primary);
+  --color-dark: var(--c-dark);
+  --color-accent: var(--c-accent);
+  --color-cream: var(--c-bg);
+  --color-ink: var(--c-ink);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+}
+
+html { -webkit-tap-highlight-color: transparent; }
+body { @apply bg-cream text-ink antialiased; }
+
+@layer components {
+  .card { @apply rounded-2xl bg-white shadow-sm ring-1 ring-black/5; }
+  .input { @apply w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-base text-ink outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/30 disabled:bg-gray-100; }
+  .label { @apply mb-1 block text-sm font-semibold text-gray-700; }
+}
+
+@keyframes pop { 0% { transform: scale(.9); opacity: 0 } 100% { transform: scale(1); opacity: 1 } }
+@keyframes flash { 0%, 100% { background-color: transparent } 50% { background-color: color-mix(in srgb, var(--c-accent) 45%, transparent) } }
+.animate-pop { animation: pop .25s ease-out both; }
+.animate-flash { animation: flash 1s ease-in-out 4; }
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white !important; }
+  .print-page { break-after: page; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
