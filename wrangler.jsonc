@@ -5,6 +5,8 @@
   "name": "smartfood",
   "compatibility_date": "2026-12-10",
   "workers_dev": true,
+  // Necessário para os builds de prévia de outras branches (npx wrangler preview)
+  "previews": {},
   "assets": {
     "directory": "./dist",
     // Rotas do app (/pedido/..., /equipe) abrem o index.html ao recarregar (substitui o antigo _redirects)
