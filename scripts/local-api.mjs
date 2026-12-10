@@ -14,9 +14,15 @@ import pg from 'pg';
 import jwt from 'jsonwebtoken';
 
 const PORT = Number(process.env.PORT || 54321);
-const DATABASE_URL = process.env.DATABASE_URL || 'postgres://postgres@127.0.0.1:54322/smartfood';
 export const JWT_SECRET = process.env.JWT_SECRET || 'smartfood-local-dev-secret-not-for-production-0123456789';
-const pool = new pg.Pool({ connectionString: DATABASE_URL, max: 20 });
+let poolInstance = null;
+const pool = new Proxy({}, {
+  get(_t, prop) {
+    poolInstance ??= new pg.Pool({ connectionString: process.env.DATABASE_URL || 'postgres://postgres@127.0.0.1:54322/smartfood', max: 20 });
+    const v = poolInstance[prop];
+    return typeof v === 'function' ? v.bind(poolInstance) : v;
+  },
+});
 
 export function anonKey() {
   return jwt.sign({ role: 'anon', iss: 'smartfood-local' }, JWT_SECRET, { expiresIn: '10y' });

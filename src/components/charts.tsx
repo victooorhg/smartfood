@@ -29,7 +29,7 @@ export function HBars({ data, k, v, f = 'int', height }: { data: Record<string, 
     <ResponsiveContainer width="100%" height={h}>
       <BarChart data={data} layout="vertical" margin={{ left: 8, right: 64, top: 4, bottom: 4 }} barCategoryGap={6}>
         <CartesianGrid horizontal={false} stroke={GRID} />
-        <XAxis type="number" tick={AXIS} tickFormatter={(x) => (f === 'money' ? `R$${Math.round(x / 100)}` : String(x))} axisLine={false} tickLine={false} />
+        <XAxis type="number" tick={AXIS} tickFormatter={(x) => (f === 'money' ? `R$ ${(x / 100).toLocaleString('pt-BR')}` : String(x))} axisLine={false} tickLine={false} />
         <YAxis type="category" dataKey={k} tick={AXIS} width={120} axisLine={false} tickLine={false} />
         <Tooltip formatter={(x) => fmt(Number(x), f)} cursor={{ fill: '#00000008' }} />
         <Bar dataKey={v} fill={SERIES[0]} radius={[0, 4, 4, 0]} isAnimationActive={false}>
@@ -46,7 +46,7 @@ export function VBars({ data, k, v, f = 'int', height = 220 }: { data: Record<st
       <BarChart data={data} margin={{ left: 0, right: 8, top: 16, bottom: 0 }}>
         <CartesianGrid vertical={false} stroke={GRID} />
         <XAxis dataKey={k} tick={AXIS} axisLine={false} tickLine={false} />
-        <YAxis tick={AXIS} axisLine={false} tickLine={false} width={56} tickFormatter={(x) => (f === 'money' ? `R$${Math.round(x / 100)}` : String(x))} allowDecimals={false} />
+        <YAxis tick={AXIS} axisLine={false} tickLine={false} width={56} tickFormatter={(x) => (f === 'money' ? `R$ ${(x / 100).toLocaleString('pt-BR')}` : String(x))} allowDecimals={false} />
         <Tooltip formatter={(x) => fmt(Number(x), f)} cursor={{ fill: '#00000008' }} />
         <Bar dataKey={v} fill={SERIES[0]} radius={[4, 4, 0, 0]} isAnimationActive={false} />
       </BarChart>
@@ -60,7 +60,7 @@ export function TimeLine({ data, k, v, f = 'int', height = 220 }: { data: Record
       <LineChart data={data} margin={{ left: 0, right: 12, top: 8, bottom: 0 }}>
         <CartesianGrid vertical={false} stroke={GRID} />
         <XAxis dataKey={k} tick={AXIS} axisLine={false} tickLine={false} minTickGap={24} />
-        <YAxis tick={AXIS} axisLine={false} tickLine={false} width={56} allowDecimals={false} tickFormatter={(x) => (f === 'money' ? `R$${Math.round(x / 100)}` : String(x))} />
+        <YAxis tick={AXIS} axisLine={false} tickLine={false} width={56} allowDecimals={false} tickFormatter={(x) => (f === 'money' ? `R$ ${(x / 100).toLocaleString('pt-BR')}` : String(x))} />
         <Tooltip formatter={(x) => fmt(Number(x), f)} />
         <Line dataKey={v} stroke={SERIES[0]} strokeWidth={2} dot={{ r: 4 }} activeDot={{ r: 6 }} isAnimationActive={false} />
       </LineChart>

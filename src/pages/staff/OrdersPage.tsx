@@ -59,9 +59,9 @@ export default function OrdersPage() {
       </div>
 
       {/* Computador/tablet: Kanban */}
-      <div className="hidden gap-3 overflow-x-auto pb-4 lg:grid lg:grid-cols-6" data-testid="kanban">
+      <div className="hidden gap-3 overflow-x-auto pb-4 lg:flex" data-testid="kanban">
         {ALL_STATUSES.map((s) => (
-          <section key={s} className="min-w-[230px] rounded-2xl bg-black/[.03] p-2" aria-label={STATUS_SHORT[s]}>
+          <section key={s} className="w-[270px] shrink-0 rounded-2xl bg-black/[.03] p-2 2xl:w-auto 2xl:flex-1" aria-label={STATUS_SHORT[s]}>
             <h2 className="mb-2 flex items-center gap-2 px-1 text-sm font-bold text-gray-700"><span className={`h-3 w-3 rounded-full ${STATUS_BAR[s]}`} />{STATUS_SHORT[s]} <span className="ml-auto rounded-full bg-white px-2 text-xs">{grouped[s].length}</span></h2>
             <div className="space-y-2">
               {grouped[s].slice(0, s === 'entregue' || s === 'cancelado' ? 20 : 200).map((o) => <OrderCard key={o.id} o={o} now={now} actions={actions} onPay={setPayFor} onDetail={(x) => setDetail(x.id)} compact />)}

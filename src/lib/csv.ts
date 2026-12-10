@@ -10,7 +10,7 @@ function cell(v: unknown, money = false): string {
 
 export function toCsv(rows: Record<string, unknown>[], header: string[] = []): string {
   const cols = rows.length ? Object.keys(rows[0]) : [];
-  const lines = [...header.map((h) => cell(h)), cols.map(cell).join(';'), ...rows.map((r) => cols.map((c) => cell(r[c], c.includes('R$'))).join(';'))];
+  const lines = [...header.map((h) => cell(h)), cols.map((c) => cell(c)).join(';'), ...rows.map((r) => cols.map((c) => cell(r[c], c.includes('R$'))).join(';'))];
   return '﻿' + lines.join('\r\n');
 }
 
