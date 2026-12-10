@@ -104,15 +104,33 @@ Legenda: **U** = unitário, **DB** = integração com banco, **E2E** = navegador
 | Busca do quadro não achava fichas de contingência | Busca passa a incluir a observação |
 | Limite de 5 pedidos/min por IP poderia travar clientes no mesmo Wi-Fi | Elevado para 15/min por IP; teste cobre também o limite do evento |
 
-## Pendentes (dependem de contas externas)
+## Publicação real (10/12/2026)
 
-1. Aplicar `setup_completo.sql` no Supabase real e repetir a **conferência pós-publicação** do
-   [DEPLOY.md](DEPLOY.md#4-conferência-após-publicar).
-2. **Realtime**: confirmar que um pedido aparece no painel da equipe sem recarregar.
+Ambiente: Supabase `smartfood` (ref `yizbvaumlghhmeajhdmd`, São Paulo, plano Free) + Cloudflare Worker
+`smartfood` ligado ao GitHub (`https://smartfood.vhugo7930.workers.dev`).
+
+| Verificação | Resultado |
+|---|---|
+| `setup_completo.sql` aplicado (arquivo conferido por SHA-256) | ✅ 15 tabelas, 64 funções, RLS em todas |
+| Bucket `product-images` (público, 2 MB, só imagens) + 3 políticas de admin | ✅ |
+| Publicação Realtime com `orders` e `event_products` | ✅ |
+| Primeiro administrador (`bootstrap_first_admin`) | ✅ |
+| Build e deploy no Cloudflare a partir da `main` | ✅ (1º deploy falhou pelo `_redirects`; corrigido com `wrangler.jsonc`) |
+| Fluxo completo no banco real, como visitante e como admin (dentro de transação desfeita) | ✅ cardápio → pedido Pix (estoque 40→38) → acompanhamento → pagamento confirmado → preparo → pronto → entregue |
+| Visitante lendo `orders` diretamente | ✅ negado |
+| Avisos do Security Advisor | Esperados: funções `SECURITY DEFINER` expostas por desenho (acesso só por RPC) |
+
+## Pendentes (precisam de um celular/navegador de verdade)
+
+O ambiente de desenvolvimento não acessa `*.supabase.co` nem `*.workers.dev`, então estes itens ficam para a
+[conferência pós-publicação](DEPLOY.md#4-conferência-após-publicar):
+
+1. Site abre pelo endereço público e pelo QR Code; F5 em `/pedido/...` não dá 404.
+2. **Realtime**: um pedido aparece no painel da equipe sem recarregar.
 3. **Storage**: enviar uma foto de produto.
-4. **Auth**: login real, cadastro público desligado.
-5. **Pix**: escanear o QR de teste com app de banco (recebedor e valor).
-6. Teste de carga leve no dia do ensaio: 5–10 celulares pedindo ao mesmo tempo pela rede da escola.
+4. **Auth**: login real; cadastro público desligado (feito pelo responsável no painel do Supabase).
+5. **Pix**: cadastrar a chave real e escanear o QR de teste com app de banco (recebedor e valor).
+6. Teste de carga leve no ensaio: 5–10 celulares pedindo ao mesmo tempo pela rede da escola.
 
 ## Limitações conhecidas
 

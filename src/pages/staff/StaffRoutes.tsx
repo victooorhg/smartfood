@@ -70,12 +70,13 @@ export default function StaffRoutes() {
   const nav = (
     <nav className="flex flex-col gap-1 p-3" aria-label="Menu da equipe">
       {items.map((n) => (
-        <NavLink key={n.to} to={n.to} onClick={() => setOpen(false)}
+        <NavLink key={n.to} to={`/equipe/${n.to}`} onClick={() => setOpen(false)}
           className={({ isActive }) => `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${isActive ? 'bg-white text-dark shadow' : 'text-white/85 hover:bg-white/10'}`}>
           <n.icon className="h-5 w-5" /> {n.label}
         </NavLink>
       ))}
       <a href={`/painel/${event?.slug ?? ''}`} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-white/85 hover:bg-white/10"><Tv className="h-5 w-5" /> Painel de senhas ↗</a>
+      <a href="/" target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-white/85 hover:bg-white/10"><Store className="h-5 w-5" /> Ver site dos clientes ↗</a>
     </nav>
   );
 
@@ -113,7 +114,7 @@ export default function StaffRoutes() {
         <main className="p-3 sm:p-5">
           <Suspense fallback={<Spinner />}>
             <Routes>
-              <Route index element={<Navigate to={home} replace />} />
+              <Route index element={<Navigate to={`/equipe/${home}`} replace />} />
               {items.map((n) => (
                 <Route key={n.to} path={n.to} element={n.needsEvent && !eventId ? <NoEvent admin={can('admin')} /> : n.el} />
               ))}

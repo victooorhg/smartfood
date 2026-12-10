@@ -46,7 +46,7 @@ export default function ReportsPage() {
         <div className="flex flex-wrap items-end gap-2">
           <label className="text-sm"><span className="label">De</span><input type="datetime-local" className="input py-1.5" value={from} onChange={(e) => setFrom(e.target.value)} /></label>
           <label className="text-sm"><span className="label">Até</span><input type="datetime-local" className="input py-1.5" value={to} onChange={(e) => setTo(e.target.value)} /></label>
-          <Link to="../relatorio-jepp"><Button variant="accent"><FileText className="h-4 w-4" /> Relatório final do JEPP</Button></Link>
+          <Link to="/equipe/relatorio-jepp"><Button variant="accent"><FileText className="h-4 w-4" /> Relatório final do JEPP</Button></Link>
         </div>
         <div className="card divide-y divide-gray-100">
           {KINDS.filter((x) => !x.admin || can('admin')).map((x) => (
