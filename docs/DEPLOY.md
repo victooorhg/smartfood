@@ -31,7 +31,16 @@ para o GitHub.
 
 ---
 
-## 2. Cloudflare Pages
+## 2. Cloudflare (Workers com arquivos estáticos)
+
+> **Como está publicado hoje (10/12/2026):** Worker `smartfood` ligado ao GitHub (Workers & Pages → Create →
+> Import a repository), endereço `https://smartfood.vhugo7930.workers.dev`. O arquivo `wrangler.jsonc` diz ao
+> Cloudflare para enviar a pasta `dist/` e abrir o `index.html` em qualquer rota do app. Os valores públicos do
+> Supabase ficam em `.env.production` (só URL e *publishable key*, nunca segredos). Build: `npm run build`;
+> deploy: `npx wrangler deploy`. Cada `git push` na `main` publica de novo.
+>
+> O passo a passo abaixo (Cloudflare **Pages**) continua válido como alternativa.
+
 
 1. Crie uma conta gratuita em <https://dash.cloudflare.com/sign-up> e confirme o e-mail.
 2. No painel: **Workers & Pages → Create application**. Escolha a aba/opção **Pages** (se a tela abrir em
@@ -64,7 +73,7 @@ para o GitHub.
 
 O projeto já inclui:
 
-- `public/_redirects` — faz as rotas do app (ex. `/pedido/...`, `/equipe`) funcionarem ao recarregar a página;
+- `wrangler.jsonc` (`not_found_handling: single-page-application`) — faz as rotas do app (ex. `/pedido/...`, `/equipe`) funcionarem ao recarregar a página. No Pages, o mesmo efeito vem sozinho quando não há `404.html`;
 - `public/_headers` — cabeçalhos de segurança (CSP permitindo só o próprio site e `*.supabase.co`).
 
 ### Variáveis alteradas depois?

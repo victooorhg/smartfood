@@ -12,3 +12,5 @@ test-results/
 supabase/.temp/
 supabase/.branches/
 dist-e2e/
+!.env.production
+.wrangler/
