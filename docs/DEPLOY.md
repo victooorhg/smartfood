@@ -34,7 +34,7 @@ para o GitHub.
 ## 2. Cloudflare (Workers com arquivos estáticos)
 
 > **Como está publicado hoje (10/12/2026):** Worker `smartfood` ligado ao GitHub (Workers & Pages → Create →
-> Import a repository), endereço `https://smartfood.vhugo7930.workers.dev`. O arquivo `wrangler.jsonc` diz ao
+> Import a repository), endereço `https://smartfood.hgj-jepp.workers.dev`. O arquivo `wrangler.jsonc` diz ao
 > Cloudflare para enviar a pasta `dist/` e abrir o `index.html` em qualquer rota do app. Os valores públicos do
 > Supabase ficam em `.env.production` (só URL e *publishable key*, nunca segredos). Build: `npm run build`;
 > deploy: `npx wrangler deploy`. Cada `git push` na `main` publica de novo.
