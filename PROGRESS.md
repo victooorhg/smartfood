@@ -28,7 +28,7 @@ feira até a conferência pós-publicação do [DEPLOY.md](docs/DEPLOY.md#4-conf
 | 14 Testes automatizados | ✅ 35 Vitest + 8 Playwright + simulação 18/18 |
 | 15 Correções e otimizações | ✅ ver [TEST_REPORT.md](docs/TEST_REPORT.md#correções-feitas-durante-os-testes) |
 | 16 Documentação | ✅ |
-| 17 Publicação | ✅ Supabase + Cloudflare Worker em `https://smartfood.vhugo7930.workers.dev` |
+| 17 Publicação | ✅ Supabase + Cloudflare Worker em `https://smartfood.hgj-jepp.workers.dev` |
 | 18 Validação final | 🟡 banco real validado; falta conferência no celular ([TEST_REPORT.md](docs/TEST_REPORT.md#publicação-real-10122026)) |
 
 ## Próximos passos (em ordem)

@@ -107,7 +107,7 @@ Legenda: **U** = unitário, **DB** = integração com banco, **E2E** = navegador
 ## Publicação real (10/12/2026)
 
 Ambiente: Supabase `smartfood` (ref `yizbvaumlghhmeajhdmd`, São Paulo, plano Free) + Cloudflare Worker
-`smartfood` ligado ao GitHub (`https://smartfood.vhugo7930.workers.dev`).
+`smartfood` ligado ao GitHub (`https://smartfood.hgj-jepp.workers.dev`).
 
 | Verificação | Resultado |
 |---|---|
