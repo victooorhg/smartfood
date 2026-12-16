@@ -78,7 +78,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [loadCtx]);
 
   const signOut = useCallback(async () => {
-    await supabase.auth.signOut().catch(() => {});
+    await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
     setCtx(null); setSession(null);
   }, []);
 
