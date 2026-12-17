@@ -4,7 +4,7 @@ import { Cloud, CloudOff, Wifi, WifiOff } from 'lucide-react';
 import { useOnline } from '../lib/hooks';
 import type { EventColors } from '../lib/types';
 
-export function Logo({ src, className = 'h-10 w-10', alt = 'SmartFood' }: { src?: string | null; className?: string; alt?: string }) {
+export function Logo({ src, className = 'h-10 w-10', alt = 'Logotipo' }: { src?: string | null; className?: string; alt?: string }) {
   const [failed, setFailed] = useState(false);
   return <img src={!src || failed ? '/logo-mark.svg' : src} onError={() => setFailed(true)} alt={alt} className={`${className} rounded-xl object-contain`} />;
 }

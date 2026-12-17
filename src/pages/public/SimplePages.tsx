@@ -50,7 +50,7 @@ export function MyOrdersPage() {
 export function ReviewInfoPage() {
   const orders = listSavedOrders();
   return (
-    <Shell title="Avalie a SmartFood">
+    <Shell title="Avalie seu pedido">
       <div className="card p-5">
         <div className="flex items-center gap-3"><Star className="h-8 w-8 fill-accent text-accent" /><h2 className="text-xl font-bold text-dark">Sua opinião ajuda a turma!</h2></div>
         <ol className="mt-4 list-decimal space-y-2 pl-5 text-gray-700">

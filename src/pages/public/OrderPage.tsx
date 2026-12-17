@@ -40,7 +40,7 @@ export default function OrderPage() {
       toast('Seu pedido está pronto! Retire no balcão.', 'success');
     }
     prevStatus.current = data.status;
-    document.title = data.status === 'pronto' ? `🔔 Pedido ${orderNo(data.order_number)} PRONTO` : `Pedido ${orderNo(data.order_number)} — SmartFood`;
+    document.title = data.status === 'pronto' ? `🔔 Pedido ${orderNo(data.order_number)} PRONTO` : `Pedido ${orderNo(data.order_number)}`;
   }, [data, sound, toast]);
 
   if (loading && data === null && !error) return <Spinner label="Buscando seu pedido…" />;
