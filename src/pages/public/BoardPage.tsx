@@ -39,10 +39,10 @@ export default function BoardPage() {
   }, [data, sound]);
 
   const c = data?.event?.colors;
-  const bg = c?.board_bg ?? '#0B1F19';
+  const bg = c?.board_bg ?? '#2A0607';
   const fg = c?.board_fg ?? '#FFFFFF';
-  const accent = c?.accent ?? '#F59E0B';
-  const primary = c?.primary ?? '#16A34A';
+  const accent = c?.accent ?? '#F5B027';
+  const primary = c?.primary ?? '#C62828';
 
   return (
     <div className="flex min-h-screen flex-col" style={{ background: bg, color: fg }}>

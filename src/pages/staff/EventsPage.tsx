@@ -16,8 +16,8 @@ interface FullEvent {
 }
 const EMPTY: FullEvent = {
   name: '', slug: '', slogan: 'Tecnologia que dá gosto!', description: '', location: '', event_date: null, opens_at: null, closes_at: null,
-  logo_url: null, banner_url: null, banner_text: 'Peça pelo celular e retire sem fila!', pickup_info: '', color_primary: '#16A34A', color_dark: '#163D32',
-  color_accent: '#F59E0B', color_background: '#FFF8ED', board_bg: '#0B1F19', board_fg: '#FFFFFF', reservation_expiry_minutes: null, allow_cash: true, allow_pix: true,
+  logo_url: null, banner_url: null, banner_text: 'Peça pelo celular e retire sem fila!', pickup_info: '', color_primary: '#C62828', color_dark: '#4A0D0F',
+  color_accent: '#F5B027', color_background: '#FFF4E2', board_bg: '#2A0607', board_fg: '#FFFFFF', reservation_expiry_minutes: null, allow_cash: true, allow_pix: true,
 };
 const STATUS_STYLE: Record<EventStatus, string> = {
   rascunho: 'bg-gray-100 text-gray-700 ring-gray-300', aberto: 'bg-green-100 text-green-800 ring-green-300',

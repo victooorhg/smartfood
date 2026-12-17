@@ -48,7 +48,7 @@ export function OfflineBanner() {
   );
 }
 
-export function QrImage({ value, size = 240, className = '', dark = '#163D32' }: { value: string; size?: number; className?: string; dark?: string }) {
+export function QrImage({ value, size = 240, className = '', dark = '#4A0D0F' }: { value: string; size?: number; className?: string; dark?: string }) {
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => {
     let alive = true;

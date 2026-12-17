@@ -2,7 +2,7 @@
 -- SmartFood — CONFIGURAÇÃO COMPLETA DO BANCO (gerado por scripts/build-setup-sql.mjs)
 -- Cole TUDO no Supabase > SQL Editor > New query e clique em RUN, UMA única vez,
 -- em um projeto NOVO. Depois siga SETUP.md (criar o primeiro administrador).
--- Arquivos incluídos: 20261210000001_schema.sql, 20261210000002_core_functions.sql, 20261210000003_staff_functions.sql, 20261210000004_finance_reports.sql, 20261210000005_security.sql, 20261210000006_demo.sql
+-- Arquivos incluídos: 20261210000001_schema.sql, 20261210000002_core_functions.sql, 20261210000003_staff_functions.sql, 20261210000004_finance_reports.sql, 20261210000005_security.sql, 20261210000006_demo.sql, 20261217000007_palette.sql
 -- =====================================================================
 
 -- >>>>>>>>>> 20261210000001_schema.sql
@@ -2058,4 +2058,14 @@ end $$;
 
 revoke execute on function public._seed_demo(), public.admin_create_demo(), public.admin_archive_demo() from public, anon, authenticated;
 grant execute on function public.admin_create_demo(), public.admin_archive_demo() to authenticated;
+
+
+-- >>>>>>>>>> 20261217000007_palette.sql
+-- SmartFood — 0007: nova paleta padrão (vermelho, vinho, dourado e creme)
+alter table public.events
+  alter column color_primary set default '#C62828',
+  alter column color_dark set default '#4A0D0F',
+  alter column color_accent set default '#F5B027',
+  alter column color_background set default '#FFF4E2';
+alter table public.events alter column board_bg set default '#2A0607';
 
