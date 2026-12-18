@@ -35,6 +35,7 @@ export function normalizePixKey(key: string): string {
   const k = key.trim();
   if (k.startsWith('+')) return `+${k.replace(/\D/g, '')}`;
   if (/^[\d.\-/ ]+$/.test(k)) return k.replace(/\D/g, '');
+  if (k.includes('@')) return k.toLowerCase();
   return k;
 }
 
@@ -43,7 +44,10 @@ export function buildPixPayload(p: PixParams): string {
   if (!key) throw new Error('Chave Pix não configurada');
   const name = sanitizePixText(p.name || 'SMARTFOOD', 25) || 'SMARTFOOD';
   const city = sanitizePixText(p.city || 'FORTALEZA', 15) || 'FORTALEZA';
-  const txid = (p.txid || '***').replace(/[^A-Za-z0-9]/g, '').slice(0, 25) || '***';
+  // Pix estático: o identificador da transação é sempre "***". Vários bancos recebedores tratam um
+  // txid diferente como cobrança dinâmica não registrada e recusam ou devolvem o pagamento.
+  // O pedido é identificado pelo valor e pelo horário; a confirmação é manual.
+  const txid = '***';
   let mai = tlv('00', 'br.gov.bcb.pix') + tlv('01', key);
   if (p.description) mai += tlv('02', sanitizePixText(p.description, 40));
   let payload = tlv('00', '01') + tlv('26', mai) + tlv('52', '0000') + tlv('53', '986');

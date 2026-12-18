@@ -20,7 +20,7 @@ describe('Pix BR Code', () => {
     expect(s).toContain('0114+5585999998888');
     expect(s).toContain('540517.50');
     expect(s).toContain('5919Lanchonete Sao Joao');
-    expect(s).toContain('62080504SF12');
+    expect(s).toContain('62070503***');  // estático: txid sempre ***
     expect(crc16(s.slice(0, -4))).toBe(s.slice(-4));
   });
   it('normaliza chaves', () => {
